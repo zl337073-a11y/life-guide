@@ -382,6 +382,140 @@ body[data-zone="tianya"] .guide-only{display:none!important}
   .zonebtn{padding:5px 13px}
 }
 @media print{.zoneswitch,.ty-actions,.ty-ranges,.pdf-modal{display:none!important}}
+/* ===== tianya reading mode ===== */
+[data-tyread]{cursor:pointer}
+.ty-card h3[data-tyread]:hover{color:var(--c)}
+.ty-excerpt[data-tyread]{border-radius:10px;transition:background .18s}
+.ty-excerpt[data-tyread]:hover{background:color-mix(in srgb,var(--c) 6%,transparent)}
+.ty-readbtn{background:var(--c);color:#fff;border:0;font-weight:800;font-size:14px;
+  border-radius:999px;padding:9px 18px;min-height:40px;cursor:pointer;
+  transition:transform .25s var(--spring)}
+.ty-readbtn:hover{transform:translateY(-2px) rotate(-1deg)}
+.ty-featbtn{background:transparent;color:var(--c);
+  border:1.5px solid color-mix(in srgb,var(--c) 65%,transparent)}
+.ty-featbtn:hover{background:var(--c);color:#fff}
+.reader{--rd-bg:#fcfcfa;--rd-ink:#333333;--rd-strong:#1f2124;--rd-muted:#7c8078;
+  --rd-line:#e7e7df;--rd-head:rgba(252,252,250,.94);--rd-panel:#ffffff;
+  --rd-accent:var(--coral);--rd-size:18px;
+  position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  background:var(--rd-bg);color:var(--rd-ink)}
+.reader.night{--rd-bg:#17191c;--rd-ink:#c9cdd2;--rd-strong:#eef0f2;--rd-muted:#8d9299;
+  --rd-line:#2b2f34;--rd-head:rgba(23,25,28,.94);--rd-panel:#1f2226}
+@keyframes rd-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.rd-progress{position:absolute;top:0;left:0;height:3px;width:0;z-index:6;
+  background:var(--rd-accent);transition:width .12s linear}
+.rd-head{flex:none;display:flex;align-items:center;gap:6px;z-index:5;
+  padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;
+  background:var(--rd-head);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--rd-line)}
+.rd-head button{flex:none;border:1px solid var(--rd-line);background:transparent;
+  color:var(--rd-ink);border-radius:999px;min-height:38px;padding:5px 13px;
+  font-size:13.5px;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:border-color .18s,color .18s,background .18s}
+.rd-head button:hover{border-color:var(--rd-accent);color:var(--rd-accent)}
+.rd-head button:disabled{opacity:.35;cursor:default}
+.rd-head button:disabled:hover{border-color:var(--rd-line);color:var(--rd-ink)}
+.rd-head .rd-back{font-weight:800}
+.rd-headtitle{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px;
+  padding:0 4px;overflow:hidden}
+.rd-headtitle .no{flex:none;color:var(--rd-accent);font-weight:900;font-size:13px;
+  font-variant-numeric:tabular-nums}
+.rd-headtitle .tt{flex:1;min-width:0;white-space:nowrap;overflow:hidden;
+  text-overflow:ellipsis;font-weight:700;font-size:14.5px;color:var(--rd-strong)}
+.rd-pct{flex:none;color:var(--rd-muted);font-size:12.5px;font-weight:700;
+  font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
+.rd-scroll{flex:1;min-height:0;overflow-y:auto;position:relative;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.rd-article{max-width:680px;margin:0 auto;padding:30px 18px 110px;
+  font-size:var(--rd-size);line-height:1.8;letter-spacing:.01em;
+  animation:rd-in .25s ease-out}
+.rd-article h1{margin:0 0 14px;font-size:28px;line-height:1.45;font-weight:800;
+  color:var(--rd-strong);letter-spacing:0}
+.rd-meta{display:flex;flex-wrap:wrap;gap:4px 14px;color:var(--rd-muted);
+  font-size:13.5px;line-height:1.6;padding-bottom:18px;margin-bottom:6px;
+  border-bottom:1px solid var(--rd-line);letter-spacing:0}
+.rd-meta b{color:var(--rd-ink);font-weight:700}
+.rd-article p{margin:0 0 .95em;text-align:justify;overflow-wrap:anywhere}
+.rd-article strong{color:var(--rd-strong);font-weight:700}
+.rd-h{font-size:1.16em;line-height:1.55;font-weight:800;color:var(--rd-strong);
+  margin:1.5em 0 .75em;letter-spacing:0}
+.rd-leadline{text-align:center;color:var(--rd-muted);font-size:.92em;
+  margin:0 0 1.2em;letter-spacing:.04em}
+.rd-ellipsis{text-align:center;color:var(--rd-muted);letter-spacing:.6em;
+  margin:.4em 0 1.3em;font-size:.8em;user-select:none}
+.rd-divider{display:flex;align-items:center;gap:14px;margin:2em 0 1.5em;
+  color:var(--rd-muted);font-size:13px;font-weight:800;letter-spacing:.14em}
+.rd-divider::before,.rd-divider::after{content:"";flex:1;height:1px;
+  background:var(--rd-line)}
+.rd-divider .rd-tag{color:var(--rd-accent);background:transparent;border:1.5px solid
+  color-mix(in srgb,var(--rd-accent) 55%,transparent);border-radius:999px;
+  padding:3px 14px;letter-spacing:.1em;white-space:nowrap}
+.rd-end{margin-top:2.6em;padding-top:1.6em;border-top:1px solid var(--rd-line);
+  font-size:14.5px;line-height:1.7;color:var(--rd-muted);letter-spacing:0}
+.rd-end p{margin:0 0 14px;text-align:left}
+.rd-endbtns{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.rd-endbtns button,.rd-endbtns a{border:1.5px solid var(--rd-line);
+  background:transparent;color:var(--rd-ink);border-radius:999px;
+  padding:8px 18px;min-height:40px;font-size:14px;font-weight:700;
+  text-decoration:none;display:inline-flex;align-items:center;cursor:pointer;
+  transition:border-color .18s,color .18s}
+.rd-endbtns button:hover,.rd-endbtns a:hover{border-color:var(--rd-accent);
+  color:var(--rd-accent)}
+.rd-nextbig{display:block;width:100%;text-align:left;border:1.5px solid var(--rd-line);
+  background:var(--rd-panel);color:var(--rd-ink);border-radius:18px;
+  padding:16px 20px;cursor:pointer;transition:border-color .18s}
+.rd-nextbig:hover{border-color:var(--rd-accent)}
+.rd-nextbig .lab{display:block;color:var(--rd-accent);font-size:12.5px;
+  font-weight:800;letter-spacing:.1em;margin-bottom:4px}
+.rd-nextbig .ttl{display:block;font-size:17px;font-weight:800;line-height:1.5;
+  color:var(--rd-strong)}
+.rd-toc{position:absolute;top:0;right:0;z-index:4;width:min(320px,88vw);
+  max-height:100%;overflow-y:auto;background:var(--rd-panel);
+  border-left:1px solid var(--rd-line);border-bottom:1px solid var(--rd-line);
+  border-bottom-left-radius:18px;box-shadow:-16px 20px 44px rgba(0,0,0,.16);
+  padding:16px 10px calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.rd-toc h2{margin:2px 12px 10px;font-size:13px;letter-spacing:.14em;
+  color:var(--rd-muted);font-weight:800}
+.rd-toc button{display:block;width:100%;text-align:left;border:0;background:transparent;
+  color:var(--rd-ink);font-size:14.5px;line-height:1.55;padding:9px 12px;
+  min-height:40px;border-radius:10px;cursor:pointer}
+.rd-toc button:hover{background:color-mix(in srgb,var(--rd-accent) 9%,transparent)}
+.rd-toc button.part{font-weight:800;color:var(--rd-strong)}
+.rd-toc button.chap{padding-left:26px;color:var(--rd-muted)}
+.rd-toc button.active{color:var(--rd-accent);font-weight:800;
+  background:color-mix(in srgb,var(--rd-accent) 10%,transparent)}
+.rd-toc .none{margin:4px 12px 8px;color:var(--rd-muted);font-size:13.5px;line-height:1.7}
+.rd-float{position:absolute;right:14px;z-index:5;display:flex;flex-direction:column;gap:8px;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.rd-float button{border:1px solid var(--rd-line);background:var(--rd-head);
+  backdrop-filter:blur(8px);color:var(--rd-ink);border-radius:999px;
+  min-height:42px;padding:8px 16px;font-size:13.5px;font-weight:800;cursor:pointer;
+  box-shadow:0 8px 24px rgba(0,0,0,.14);transition:border-color .18s,color .18s}
+.rd-float button:hover{border-color:var(--rd-accent);color:var(--rd-accent)}
+.rd-float button:disabled{opacity:.4;cursor:default;box-shadow:none}
+.rd-float button:disabled:hover{border-color:var(--rd-line);color:var(--rd-ink)}
+@media (max-width:640px){
+  .rd-head{column-gap:5px;row-gap:0;padding-left:10px;padding-right:10px;flex-wrap:wrap}
+  .rd-head::after{content:"";flex-basis:100%;height:0;order:1}
+  .rd-head button{padding:5px 11px;font-size:13px;min-height:38px}
+  .rd-headtitle{flex:1 1 40%}
+  .rd-pct{min-width:36px}
+  .rd-head .rd-tocbtn{margin-left:auto;order:2}
+  .rd-head .rd-aminus,.rd-head .rd-aplus,.rd-head .rd-nightbtn{order:2}
+  .rd-head .rd-tocbtn,.rd-head .rd-aminus,.rd-head .rd-aplus,
+  .rd-head .rd-nightbtn{margin-top:6px}
+  .rd-article{padding:24px 18px 120px}
+  .rd-article h1{font-size:24px}
+  .rd-toc{left:0;right:0;width:auto;border-left:0;border-bottom-left-radius:0;
+    border-bottom-right-radius:18px;box-shadow:0 20px 44px rgba(0,0,0,.16)}
+  .rd-float{right:12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .rd-article{animation:none}
+  .rd-progress{transition:none}
+}
+@media print{.reader .rd-head,.reader .rd-float,.reader .rd-toc,.reader .rd-progress{display:none!important}
+  .reader{position:static}.rd-scroll{overflow:visible}}
 </style>
 </head>
 <body>
@@ -504,7 +638,7 @@ body[data-zone="tianya"] .guide-only{display:none!important}
   <span class="floatbadge fb2">老帖子，慢慢看</span>
   <div>
     <h1 class="serif">天涯神贴，<br>一篇一篇<span class="hl">翻原帖</span></h1>
-    <p class="lede">房价、通缩、经商、历史、灵异……当年天涯上被反复转发的长帖，都收在这儿。每篇的原文导读直接放在卡片里，打开就能读，不用下载。</p>
+    <p class="lede">房价、通缩、经商、历史、灵异……当年天涯上被反复转发的长帖，都收在这儿。每篇的原文导读直接放在卡片里，点开进入阅读模式慢慢读，不用下载。</p>
     <p class="lede"><b>220 篇</b>，每篇标了编号、作者、字数和约 1500 字导读；10 篇重点帖还能展开读更长的精选。想读全文，点卡片底部的「在线预览」不用下载就能在网页里看，也可以下载原 PDF。</p>
     <form class="searchbox" id="tyHeroSearch">
       <input id="tyHeroQ" type="search" placeholder="搜标题、作者、关键词：通缩、公子镔、房价…" aria-label="搜索天涯神贴">
@@ -528,7 +662,7 @@ body[data-zone="tianya"] .guide-only{display:none!important}
 
 <main class="wrap">
 <section id="tyBrowse">
-  <div class="sec-head"><h2 class="serif">全部帖子</h2><p>按编号排，导读直接在卡片里读；搜标题、作者、关键词，输纯数字就是查编号</p></div>
+  <div class="sec-head"><h2 class="serif">全部帖子</h2><p>按编号排，点导读进入阅读模式；搜标题、作者、关键词，输纯数字就是查编号</p></div>
   <div class="rule"></div>
   <div class="filters"><div class="frow">
     <input type="search" id="tyQ" placeholder="搜标题、作者、关键词，可输多个词" aria-label="搜索天涯神贴">
@@ -574,6 +708,27 @@ body[data-zone="tianya"] .guide-only{display:none!important}
       <span>·</span>
       <a id="pdfBackup" href="#" target="_blank" rel="noopener">国内备链</a>
     </div>
+  </div>
+</div>
+
+<div class="reader" id="reader" hidden role="dialog" aria-modal="true" aria-labelledby="rdTitle">
+  <div class="rd-progress" id="rdProgress"></div>
+  <div class="rd-head" id="rdHead">
+    <button type="button" class="rd-back" id="rdBack">← 返回</button>
+    <div class="rd-headtitle"><span class="no" id="rdHeadNo"></span><span class="tt" id="rdHeadTitle"></span></div>
+    <span class="rd-pct" id="rdPct" aria-label="阅读进度">0%</span>
+    <button type="button" class="rd-tocbtn" id="rdTocBtn" aria-expanded="false" aria-controls="rdToc">目录</button>
+    <button type="button" class="rd-aminus" id="rdAMinus" aria-label="减小字号">A-</button>
+    <button type="button" class="rd-aplus" id="rdAPlus" aria-label="增大字号">A+</button>
+    <button type="button" class="rd-nightbtn" id="rdNight" aria-pressed="false">☾ 夜间</button>
+  </div>
+  <div class="rd-scroll" id="rdScroll">
+    <article class="rd-article serif" id="rdArticle"></article>
+  </div>
+  <nav class="rd-toc" id="rdToc" hidden aria-label="本篇目录"></nav>
+  <div class="rd-float">
+    <button type="button" id="rdTop">↑ 回顶部</button>
+    <button type="button" id="rdNext">下一篇 ›</button>
   </div>
 </div>
 
@@ -776,12 +931,10 @@ function tyChars(t){
   return t[3]+' 字';
 }
 var TY_KW_SKIP={'作者':1,'日期':1,'楼主':1,'更多':1,'获取':1,'推荐':1,'取更':1,'都是':1,'我们':1,'他们':1,'一个':1,'没有':1,'可以':1,'什么':1,'这个':1,'就是':1};
-var tyOpen={};
 function tyParas(text){
   return text.split(/\n{2,}/).map(function(p){return p.trim()}).filter(Boolean)
     .map(function(p){return '<p>'+esc(p)+'</p>'}).join('');
 }
-function tyKey(t){return t[0]+'|'+t[1]+'|'+t[2]}
 function tyCard(t){
   var meta='<span class="ty-no">No.'+t[0]+'</span>';
   if(t[2])meta+='<span class="au">'+esc(t[2])+'</span>';
@@ -797,23 +950,20 @@ function tyCard(t){
       +'<a class="ty-pdf" href="'+t[7]+'" target="_blank" rel="noopener">下载原 PDF</a>'
       +'<a class="ty-pdf" href="'+t.backup+'" target="_blank" rel="noopener">国内备链</a>';
   }else{
-    var open=!!tyOpen[tyKey(t)];
-    body='<div><span class="ty-readlabel">原文导读</span>'
-      +'<div class="ty-excerpt serif">'+tyParas(t[8])+'</div></div>';
-    if(t[9]){
-      body+='<div class="ty-feat"'+(open?'':' hidden')+'><span class="ty-readlabel">精选续读 · 接上文</span>'
-        +'<div class="ty-excerpt serif">'+tyParas(t[9].slice(t[8].length))+'</div></div>';
-    }
-    var label='展开读精选（再读约 '+(Math.round((t[9].length-t[8].length)/100)*100)+' 字）';
-    actions=(t[9]?'<button type="button" class="ty-featbtn" data-tyfeat="'+esc(tyKey(t))
-        +'" data-label="'+label+'" aria-expanded="'+open+'">'
-        +(open?'收起精选':label)+'</button>':'')
+    body='<div><span class="ty-readlabel">原文导读 · 点开进入阅读模式</span>'
+      +'<div class="ty-excerpt serif" data-tyread="'+t.idx+'" title="点开进入阅读模式">'+tyParas(t[8])+'</div></div>';
+    var label=t[9]?'展开读精选（再读约 '+(Math.round((t[9].length-t[8].length)/100)*100)+' 字）':'';
+    actions='<button type="button" class="ty-readbtn" data-tyread="'+t.idx+'">进入阅读模式</button>'
+      +(t[9]?'<button type="button" class="ty-featbtn" data-tyfeat="'+t.idx+'">'+label+'</button>':'')
       +'<button type="button" class="ty-preview" data-typreview="'+t.idx+'">在线预览</button>'
       +'<a class="ty-pdf" href="'+t[7]+'" target="_blank" rel="noopener">下载原 PDF</a>'
       +'<a class="ty-pdf" href="'+t.backup+'" target="_blank" rel="noopener">国内备链</a>';
   }
+  var titleHtml=(t[4]&&t[8])
+    ?'<h3 class="serif" data-tyread="'+t.idx+'" title="点开进入阅读模式">'+esc(t[1])+'</h3>'
+    :'<h3 class="serif">'+esc(t[1])+'</h3>';
   return '<article class="ty-card"><div class="ty-meta">'+meta+'</div>'
-    +'<h3 class="serif">'+esc(t[1])+'</h3>'
+    +titleHtml
     +body
     +(kws?'<div class="ty-kws">'+kws+'</div>':'')
     +'<div class="ty-actions">'+actions+'</div></article>';
@@ -841,7 +991,7 @@ function tyRender(){
   var active=tyEls.q.value||tyState.range;
   tyEls.clear.hidden=!active;
   tyEls.count.innerHTML=active?('找到 <b>'+out.length+'</b> 篇')
-    :'共 <b>220</b> 篇 · 208 个编号，按编号排，导读直接在卡片里读';
+    :'共 <b>220</b> 篇 · 208 个编号，按编号排，点卡片导读进入阅读模式';
   if(!out.length){
     tyEls.list.innerHTML='<div class="empty">没找到符合的帖子。换个词，或者<button id="tyEmptyClear">清除筛选</button>看全部 220 篇。</div>';
     var b=document.getElementById('tyEmptyClear');if(b)b.onclick=tyClearAll;
@@ -865,13 +1015,10 @@ tyEls.more.onclick=function(){tyState.shown+=40;tyRender()};
 tyEls.list.addEventListener('click',function(ev){
   var pv=ev.target.closest('[data-typreview]');
   if(pv){openPdf(TY[+pv.getAttribute('data-typreview')],pv);return}
-  var b=ev.target.closest('[data-tyfeat]');if(!b)return;
-  var k=b.getAttribute('data-tyfeat');
-  tyOpen[k]=!tyOpen[k];
-  var feat=b.closest('.ty-card').querySelector('.ty-feat');
-  if(feat)feat.hidden=!tyOpen[k];
-  b.setAttribute('aria-expanded',tyOpen[k]?'true':'false');
-  b.textContent=tyOpen[k]?'收起精选':b.getAttribute('data-label');
+  var fb=ev.target.closest('[data-tyfeat]');
+  if(fb){openReader(+fb.getAttribute('data-tyfeat'),true,fb);return}
+  var rb=ev.target.closest('[data-tyread]');
+  if(rb)openReader(+rb.getAttribute('data-tyread'),false,rb);
 });
 document.getElementById('tyRanges').addEventListener('click',function(ev){
   var b=ev.target.closest('[data-tyrange]');if(!b)return;
@@ -916,14 +1063,368 @@ function openPdf(t,btn){
 function closePdf(){
   pdfModal.hidden=true;
   pdfFrame.src='about:blank';
-  document.body.style.overflow='';
+  document.body.style.overflow=(typeof rdState!=='undefined'&&rdState.open)?'hidden':'';
   if(pdfLastFocus&&document.contains(pdfLastFocus))pdfLastFocus.focus();
   pdfLastFocus=null;
 }
 pdfClose.addEventListener('click',closePdf);
 pdfModal.addEventListener('click',function(ev){if(ev.target===pdfModal)closePdf()});
 document.addEventListener('keydown',function(ev){
-  if(ev.key==='Escape'&&!pdfModal.hidden)closePdf();
+  if(ev.key!=='Escape')return;
+  if(!pdfModal.hidden)closePdf();
+  else if(typeof rdState!=='undefined'&&rdState.open){
+    if(!rdEls.toc.hidden)rdCloseToc();else closeReader();
+  }
+});
+/* ===== tianya reading mode =====
+点卡片导读 / 进入阅读模式 / 展开读精选后打开全屏阅读层。
+只改呈现：正文仍是 t[8] 导读 + t[9] 精选续读原文，长段按句号断开，
+章节标题从原文段首自动抽取，精选段首句与小标题加粗，文字一字不改。 */
+var rdEls={root:document.getElementById('reader'),head:document.getElementById('rdHead'),
+scroll:document.getElementById('rdScroll'),article:document.getElementById('rdArticle'),
+toc:document.getElementById('rdToc'),tocBtn:document.getElementById('rdTocBtn'),
+pct:document.getElementById('rdPct'),progress:document.getElementById('rdProgress'),
+headNo:document.getElementById('rdHeadNo'),headTitle:document.getElementById('rdHeadTitle'),
+back:document.getElementById('rdBack'),aMinus:document.getElementById('rdAMinus'),
+aPlus:document.getElementById('rdAPlus'),night:document.getElementById('rdNight'),
+top:document.getElementById('rdTop'),next:document.getElementById('rdNext')};
+var rdState={open:false,idx:-1,size:18,night:false,toc:[],lastFocus:null,nextIdx:-1};
+function rdPrefGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function rdPrefSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+(function rdInitPrefs(){
+var s=parseInt(rdPrefGet('ty-reader-size'),10);
+if(s>=15&&s<=20)rdState.size=s;
+var n=rdPrefGet('ty-reader-night');
+if(n==='1')rdState.night=true;
+else if(n==='0')rdState.night=false;
+else if(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)rdState.night=true;
+})();
+function rdApplyPrefs(){
+rdEls.root.style.setProperty('--rd-size',rdState.size+'px');
+rdEls.root.classList.toggle('night',rdState.night);
+rdEls.night.textContent=rdState.night?'☀ 日间':'☾ 夜间';
+rdEls.night.setAttribute('aria-pressed',rdState.night?'true':'false');
+rdEls.aMinus.disabled=rdState.size<=15;
+rdEls.aPlus.disabled=rdState.size>=20;
+rdEls.aMinus.title='减小字号（当前 '+rdState.size+'px）';
+rdEls.aPlus.title='增大字号（当前 '+rdState.size+'px）';
+}
+function rdReduceMotion(){
+return!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+}
+/* 长段按句号断开：每块约 90 字以内（手机约 4–5 行），拼回去与原文一致 */
+function rdSplitLong(p){
+  if(p.length<=90)return [p];
+  var sents=p.match(/[^。！？；…;]+(?:[。！？；…;]+|\.(?!\d))+[”’」』）)]*|[^。！？；…;]+$/g);
+  if(!sents||sents.join('')!==p)sents=[p];
+  var units=[];
+  sents.forEach(function(s){
+    while(s.length>100){
+      var cut=-1,lim=Math.min(95,s.length-1);
+      for(var i=lim;i>=45;i--){
+        if('，、：,:'.indexOf(s.charAt(i))>=0){cut=i+1;break}
+      }
+      if(cut<0){
+        /* 整段没有标点可断（话题清单、分隔线之类）：在约 95 字处硬断，
+           避开英文单词和数字中间，免得手机上糊成一大面墙 */
+        cut=95;
+        while(cut>70&&/[A-Za-z0-9]/.test(s.charAt(cut-1))&&/[A-Za-z0-9]/.test(s.charAt(cut)))cut--;
+      }
+      units.push(s.slice(0,cut));s=s.slice(cut);
+    }
+    units.push(s);
+  });
+  var chunks=[],cur='';
+  units.forEach(function(u){
+    if(cur&&cur.length+u.length>90){chunks.push(cur);cur=u}
+    else cur+=u;
+  });
+  if(cur)chunks.push(cur);
+  return chunks;
+}
+/* 章节标题抽取：只认段首的「一、」「1、」「第一章」这类，
+整段是短标题的整段成题；标题黏在正文前的只取标题部分进目录并加粗，
+编号列表句（1、人人都有…）不进目录，免得目录里全是正文句子。 */
+function rdHeading(p){
+  var m,rest,cut,seg,han;
+  if(p.length<=30){
+    if(/^[一二三四五六七八九十百]{1,4}、/.test(p)||/^\d{1,3}、/.test(p)
+      ||/^第[一二三四五六七八九十百千\d]+[章章节回篇部]/.test(p)
+      ||/^[（(][一二三四五六七八九十\d]+[）)]/.test(p)
+      ||/^【[^】]{1,24}】/.test(p))
+      return {label:p,whole:true,prefix:p.length};
+    return null;
+  }
+  m=p.match(/^(第[一二三四五六七八九十百千\d]+[章章节回篇部][：:]?)/);
+  if(m){
+    rest=p.slice(m[0].length);
+    seg='';
+    /* 章名和正文之间有空格或冒号才取章名；直接黏着正文的（如小说
+       「第一百七十二章吴道明回到…」）只取章号，不拿正文冒充标题 */
+    if(/^[\s：:]/.test(rest)||/[：:]$/.test(m[0])){
+      var body=rest.replace(/^[\s：:]+/,'');
+      cut=body.search(/[\s：:，。；;（(]/);
+      if(cut>=2&&cut<=20)seg=body.slice(0,cut);
+      if(seg&&/、/.test(seg))seg='';
+      return {label:m[0].replace(/[：:]$/,'')+(seg?' '+seg:''),whole:false,
+        prefix:m[0].length+(rest.length-body.length)+seg.length};
+    }
+    return {label:m[0],whole:false,prefix:m[0].length};
+  }
+  m=p.match(/^([一二三四五六七八九十百]{1,4}、|\d{1,3}、)/);
+  if(m){
+    var minSeg=/^\d/.test(m[1])?6:4;
+    rest=p.slice(m[0].length);
+    cut=rest.search(/[\s：:？?！!，。；;（(]/);
+    if(cut>0&&cut<=24){
+      seg=rest.slice(0,cut);
+      han=(seg.match(/[\u4e00-\u9fff]/g)||[]).length;
+      if(han<minSeg){
+        /* 「一、2010 年的房地产调控，…」这类年份打头的，往后多取一段 */
+        var cut2=rest.slice(cut+1).search(/[\s：:？?！!，。；;（(]/);
+        if(cut2>0&&cut+1+cut2<=24){
+          seg=rest.slice(0,cut+1+cut2);
+          han=(seg.match(/[\u4e00-\u9fff]/g)||[]).length;
+          cut=cut+1+cut2;
+        }
+      }
+      if(han>=minSeg&&!/\d+\s*(元|％|%)/.test(seg))
+        return {label:m[0]+seg,whole:false,prefix:m[0].length+cut};
+    }
+    return null;
+  }
+  m=p.match(/^(【[^】]{1,24}】)/);
+  if(m)return {label:m[1],whole:false,prefix:m[1].length};
+  return null;
+}
+/* 章节标题黏在上一段末尾的（「…。第二节：…」），在标题处另起一段，
+   目录才跳得过去；只认中文序号和第X章，编号列表句不拆。 */
+function rdSegments(p){
+  var re=/(^|[。！？；;])(第[一二三四五六七八九十百千\d]+[章章节回篇部][：:]?|[一二三四五六七八九十百]{1,4}、)/g;
+  var cuts=[],m;
+  while((m=re.exec(p))){
+    var at=m.index+m[1].length;
+    if(at>0&&rdHeading(p.slice(at)))cuts.push(at);
+  }
+  if(!cuts.length)return [p];
+  var segs=[],prev=0;
+  cuts.forEach(function(at){segs.push(p.slice(prev,at));prev=at});
+  segs.push(p.slice(prev));
+  return segs.filter(function(s){return s.trim()});
+}
+/* 精选段首句加粗长度：整句太长时只加粗到第一个分句，免得黑一大片 */
+function rdFirstBoldLen(p){
+  var m=p.match(/^[^。！？]*[。！？][”’」』）)]*/);
+  var i,cut=-1;
+  if(!m){
+    if(p.length<=34)return p.length>=6?p.length:0;
+    for(i=70;i>=16;i--){if('，；：,:;'.indexOf(p.charAt(i))>=0){cut=i;break}}
+    return cut>0?cut:0;
+  }
+  if(m[0].length<6)return 0;
+  if(m[0].length>70){
+    for(i=70;i>=16;i--){if('，；：,:;'.indexOf(p.charAt(i))>=0){cut=i;break}}
+    if(cut>0)return cut;
+  }
+  return Math.min(m[0].length,p.length);
+}
+function rdRenderPart(text,boldFirst,toc){
+  var paras=text.split(/\n{2,}/).map(function(p){return p.trim()}).filter(Boolean);
+  var html='';
+  paras.forEach(function(p,pi){
+    if(/^(…+|\.{3,})$/.test(p)){
+      html+='<div class="rd-ellipsis" aria-hidden="true">· · ·</div>';return;
+    }
+    rdSegments(p).forEach(function(seg,si){
+      var h=rdHeading(seg);
+      if(h&&h.whole){
+        var hid='rd-h-'+toc.length;
+        toc.push({id:hid,label:h.label,part:false});
+        html+='<h3 class="rd-h" id="'+hid+'">'+esc(seg)+'</h3>';
+        return;
+      }
+      if(pi===0&&si===0&&!boldFirst&&seg.length<=26&&!/[。！？]$/.test(seg)){
+        html+='<p class="rd-leadline">'+esc(seg)+'</p>';return;
+      }
+      rdSplitLong(seg).forEach(function(chunk,ci){
+        var boldLen=0;
+        if(ci===0&&h)boldLen=Math.min(h.prefix,chunk.length);
+        else if(ci===0&&si===0&&boldFirst)boldLen=rdFirstBoldLen(chunk);
+        var inner=boldLen>0
+          ?'<strong>'+esc(chunk.slice(0,boldLen))+'</strong>'+esc(chunk.slice(boldLen))
+          :esc(chunk);
+        var idAttr='';
+        if(ci===0&&h){
+          var pid='rd-h-'+toc.length;
+          toc.push({id:pid,label:h.label,part:false});
+          idAttr=' id="'+pid+'"';
+        }
+        html+='<p'+idAttr+'>'+inner+'</p>';
+      });
+    });
+  });
+  return html;
+}
+function rdDivider(id,label){
+return '<div class="rd-divider" id="'+id+'"><span class="rd-tag">'+label+'</span></div>';
+}
+function rdRenderToc(t){
+var chapters=rdState.toc.filter(function(e){return!e.part}).length;
+var html='<h2>目录</h2>'+rdState.toc.map(function(e){
+return '<button type="button" data-rdtoc="'+e.id+'" class="'
++(e.part?'part':'chap')+'">'+esc(e.label)+'</button>';
+}).join('');
+if(!chapters)
+html+='<p class="none">这篇里没有抽到章节标题，按上面的部分跳着读就行。</p>';
+rdEls.toc.innerHTML=html;
+}
+function openReader(idx,toFeat,btn){
+var t=TY[idx];
+if(!t||!t[8])return;
+rdState.idx=idx;
+if(btn)rdState.lastFocus=btn;
+var toc=[];
+var chars=(t[9]||t[8]).replace(/\s/g,'').length;
+var mins=Math.max(1,Math.ceil(chars/400));
+var meta='<span><b>No.'+t[0]+'</b></span>';
+if(t[2])meta+='<span>作者 <b>'+esc(t[2])+'</b></span>';
+meta+='<span>全文 '+tyChars(t)+'</span>';
+meta+='<span>本页'+(t[9]?'导读+精选':'导读')+'约 <b>'
++chars.toLocaleString('zh-CN')+'</b> 字</span>';
+meta+='<span>约 <b>'+mins+'</b> 分钟读完</span>';
+if(tyDup[t[0]]>1)meta+='<span>同号共 '+tyDup[t[0]]+' 个版本</span>';
+var html='<h1 id="rdTitle">'+esc(t[1])+'</h1><div class="rd-meta">'+meta+'</div>';
+toc.push({id:'rd-part-guide',label:'原文导读',part:true});
+html+=rdDivider('rd-part-guide','原文导读');
+html+=rdRenderPart(t[8],false,toc);
+if(t[9]){
+toc.push({id:'rd-part-feat',label:'精选续读',part:true});
+html+=rdDivider('rd-part-feat','精选续读 · 接上文');
+html+=rdRenderPart(t[9].slice(t[8].length),true,toc);
+}
+var nextIdx=-1,i;
+for(i=idx+1;i<TY.length;i++){if(TY[i][8]){nextIdx=i;break}}
+rdState.nextIdx=nextIdx;
+html+='<div class="rd-end"><p>'+(t[9]
+?'导读和精选到此。想读全文，点「在线预览」不用下载就能看，也可以下载原 PDF。'
+:'导读到此。想读全文，点「在线预览」不用下载就能看，也可以下载原 PDF。')+'</p>'
++'<div class="rd-endbtns"><button type="button" id="rdPreview">在线预览全文</button>'
++'<a href="'+t[7]+'" target="_blank" rel="noopener">下载原 PDF</a>'
++'<a href="'+t.backup+'" target="_blank" rel="noopener">国内备链</a></div>'
++(nextIdx>=0
+?'<button type="button" class="rd-nextbig" id="rdNextBig">'
++'<span class="lab">下一篇 · No.'+TY[nextIdx][0]+'</span>'
++'<span class="ttl serif">'+esc(TY[nextIdx][1])+'</span></button>'
+:'<p>已经是最后一篇了。</p>')
++'</div>';
+rdEls.article.innerHTML=html;
+rdState.toc=toc;
+rdRenderToc(t);
+rdEls.headNo.textContent='No.'+t[0];
+rdEls.headTitle.textContent=t[1];
+rdEls.next.disabled=nextIdx<0;
+rdEls.next.textContent=nextIdx>=0?'下一篇 ›':'已是最后一篇';
+rdEls.next.title=nextIdx>=0
+?'下一篇：No.'+TY[nextIdx][0]+' '+TY[nextIdx][1]:'';
+rdApplyPrefs();
+rdEls.root.hidden=false;
+rdState.open=true;
+document.body.style.overflow='hidden';
+rdCloseToc();
+rdEls.scroll.scrollTop=0;
+if(toFeat&&t[9]){
+var featEl=document.getElementById('rd-part-feat');
+if(featEl)rdScrollToEl(featEl,false);
+}
+rdUpdateProgress();
+rdEls.back.focus();
+}
+function closeReader(){
+rdEls.root.hidden=true;
+rdState.open=false;
+rdCloseToc();
+document.body.style.overflow='';
+if(rdState.lastFocus&&document.contains(rdState.lastFocus))rdState.lastFocus.focus();
+rdState.lastFocus=null;
+}
+function rdScrollToEl(el,smooth){
+var top=rdEls.scroll.scrollTop
++el.getBoundingClientRect().top-rdEls.scroll.getBoundingClientRect().top-14;
+rdEls.scroll.scrollTo({top:Math.max(0,top),
+behavior:(smooth&&!rdReduceMotion())?'smooth':'auto'});
+}
+function rdUpdateProgress(){
+var sc=rdEls.scroll;
+var max=sc.scrollHeight-sc.clientHeight;
+var pct=max>0?Math.min(100,Math.max(0,Math.round(sc.scrollTop/max*100))):100;
+rdEls.progress.style.width=pct+'%';
+rdEls.pct.textContent=pct+'%';
+var current=null,scTop=sc.getBoundingClientRect().top;
+rdState.toc.forEach(function(e){
+var el=document.getElementById(e.id);
+if(el&&el.getBoundingClientRect().top-scTop<=90)current=e.id;
+});
+rdEls.toc.querySelectorAll('[data-rdtoc]').forEach(function(b){
+b.classList.toggle('active',b.getAttribute('data-rdtoc')===current);
+});
+}
+var rdTick=false;
+rdEls.scroll.addEventListener('scroll',function(){
+if(rdTick)return;
+rdTick=true;
+requestAnimationFrame(function(){rdTick=false;rdUpdateProgress()});
+},{passive:true});
+function rdCloseToc(){
+rdEls.toc.hidden=true;
+rdEls.tocBtn.setAttribute('aria-expanded','false');
+}
+function rdToggleToc(){
+var show=rdEls.toc.hidden;
+if(show){
+var headH=rdEls.head.offsetHeight;
+rdEls.toc.style.top=headH+'px';
+rdEls.toc.style.maxHeight='calc(100% - '+headH+'px)';
+rdUpdateProgress();
+}
+rdEls.toc.hidden=!show;
+rdEls.tocBtn.setAttribute('aria-expanded',show?'true':'false');
+}
+rdEls.tocBtn.addEventListener('click',rdToggleToc);
+rdEls.toc.addEventListener('click',function(ev){
+var b=ev.target.closest('[data-rdtoc]');
+if(!b)return;
+var el=document.getElementById(b.getAttribute('data-rdtoc'));
+rdCloseToc();
+if(el)rdScrollToEl(el,true);
+});
+rdEls.scroll.addEventListener('click',function(){
+if(!rdEls.toc.hidden)rdCloseToc();
+});
+function rdSetSize(s){
+rdState.size=Math.max(15,Math.min(20,s));
+rdPrefSet('ty-reader-size',String(rdState.size));
+rdApplyPrefs();
+rdUpdateProgress();
+}
+rdEls.aMinus.addEventListener('click',function(){rdSetSize(rdState.size-1)});
+rdEls.aPlus.addEventListener('click',function(){rdSetSize(rdState.size+1)});
+rdEls.night.addEventListener('click',function(){
+rdState.night=!rdState.night;
+rdPrefSet('ty-reader-night',rdState.night?'1':'0');
+rdApplyPrefs();
+});
+rdEls.back.addEventListener('click',closeReader);
+rdEls.top.addEventListener('click',function(){
+rdEls.scroll.scrollTo({top:0,behavior:rdReduceMotion()?'auto':'smooth'});
+});
+rdEls.next.addEventListener('click',function(){
+if(rdState.nextIdx>=0)openReader(rdState.nextIdx,false,null);
+});
+rdEls.article.addEventListener('click',function(ev){
+var pv=ev.target.closest('#rdPreview');
+if(pv){openPdf(TY[rdState.idx],pv);return}
+if(ev.target.closest('#rdNextBig')&&rdState.nextIdx>=0)
+openReader(rdState.nextIdx,false,null);
 });
 tyRender();
 </script>
