@@ -349,7 +349,7 @@ body[data-zone="tianya"] .guide-only{display:none!important}
 .ty-preview:hover{background:var(--c);color:#fff;transform:translateY(-2px) rotate(-1deg)}
 .ty-preview-solid{background:var(--c);color:#fff}
 /* pdf preview modal */
-.pdf-modal{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;
+.pdf-modal{position:fixed;inset:0;z-index:300;display:flex;align-items:center;justify-content:center;
   padding:22px;background:rgba(16,22,19,.62);backdrop-filter:blur(6px)}
 .pdf-panel{--c:var(--coral);background:var(--panel);border:1.5px solid var(--line);border-radius:24px;
   box-shadow:0 24px 60px rgba(0,0,0,.35);width:min(980px,100%);height:min(92dvh,100%);
@@ -397,8 +397,14 @@ body[data-zone="tianya"] .guide-only{display:none!important}
 .reader{--rd-bg:#fcfcfa;--rd-ink:#333333;--rd-strong:#1f2124;--rd-muted:#7c8078;
   --rd-line:#e7e7df;--rd-head:rgba(252,252,250,.94);--rd-panel:#ffffff;
   --rd-accent:var(--coral);--rd-size:18px;
-  position:fixed;inset:0;z-index:90;display:flex;flex-direction:column;
+  position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;
   background:var(--rd-bg);color:var(--rd-ink)}
+/* 阅读模式全屏独占：打开时列表页顶栏、搜索框、筛选按钮、卡片列表
+   全部隐藏，一点都不能透出来盖在正文上；用 visibility 而非 display，
+   关掉阅读后列表滚动位置不丢。PDF 预览 z-index 更高，仍能从阅读里打开。 */
+body.rd-open{overflow:hidden}
+body.rd-open>nav,body.rd-open>#zoneGuide,body.rd-open>#zoneTianya{
+  visibility:hidden!important}
 .reader.night{--rd-bg:#17191c;--rd-ink:#c9cdd2;--rd-strong:#eef0f2;--rd-muted:#8d9299;
   --rd-line:#2b2f34;--rd-head:rgba(23,25,28,.94);--rd-panel:#1f2226}
 @keyframes rd-in{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -426,7 +432,10 @@ body[data-zone="tianya"] .guide-only{display:none!important}
   font-variant-numeric:tabular-nums;min-width:38px;text-align:right}
 .rd-scroll{flex:1;min-height:0;overflow-y:auto;position:relative;
   overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+/* 正文严格单栏：手机电脑都只有一列，居中窄栏上限 680px，
+   从上往下顺着读，禁止 CSS 多栏排正文 */
 .rd-article{max-width:680px;margin:0 auto;padding:30px 18px 110px;
+  column-count:1;column-width:auto;
   font-size:var(--rd-size);line-height:1.8;letter-spacing:.01em;
   animation:rd-in .25s ease-out}
 .rd-article h1{margin:0 0 14px;font-size:28px;line-height:1.45;font-weight:800;
@@ -1300,7 +1309,9 @@ html+=rdRenderPart(t[8],false,toc);
 if(t[9]){
 toc.push({id:'rd-part-feat',label:'精选续读',part:true});
 html+=rdDivider('rd-part-feat','精选续读 · 接上文');
-html+=rdRenderPart(t[9].slice(t[8].length),true,toc);
+/* 精选 t[9] 以导读 t[8] 开头，续读只接导读之后的部分，一段只出现一次；
+   万一数据不是这个结构，宁可整段呈现也不按长度硬切丢字 */
+html+=rdRenderPart(t[9].indexOf(t[8])===0?t[9].slice(t[8].length):t[9],true,toc);
 }
 var nextIdx=-1,i;
 for(i=idx+1;i<TY.length;i++){if(TY[i][8]){nextIdx=i;break}}
@@ -1329,6 +1340,7 @@ rdEls.next.title=nextIdx>=0
 rdApplyPrefs();
 rdEls.root.hidden=false;
 rdState.open=true;
+document.body.classList.add('rd-open');
 document.body.style.overflow='hidden';
 rdCloseToc();
 rdEls.scroll.scrollTop=0;
@@ -1343,6 +1355,7 @@ function closeReader(){
 rdEls.root.hidden=true;
 rdState.open=false;
 rdCloseToc();
+document.body.classList.remove('rd-open');
 document.body.style.overflow='';
 if(rdState.lastFocus&&document.contains(rdState.lastFocus))rdState.lastFocus.focus();
 rdState.lastFocus=null;
