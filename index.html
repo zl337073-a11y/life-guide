@@ -478,6 +478,38 @@ body.rd-open>nav,body.rd-open>#zoneGuide,body.rd-open>#zoneTianya{
   font-weight:800;letter-spacing:.1em;margin-bottom:4px}
 .rd-nextbig .ttl{display:block;font-size:17px;font-weight:800;line-height:1.5;
   color:var(--rd-strong)}
+/* 重点帖读全文：按钮在精选续读之后，全文分段加载进同一单栏，
+   排版与导读/精选一致（字号、夜间都走阅读层变量） */
+.rd-fullhint{color:var(--rd-muted);font-size:14.5px;line-height:1.7;
+  text-align:center;letter-spacing:0;margin:0 0 16px}
+.rd-fullcta{text-align:center}
+.rd-fullbtn{background:var(--rd-accent);color:#fff;border:0;font-weight:800;
+  font-size:16px;border-radius:999px;padding:12px 38px;min-height:48px;
+  cursor:pointer;transition:transform .25s var(--spring),opacity .18s}
+.rd-fullbtn:hover{transform:translateY(-2px)}
+.rd-fullbtn:disabled{opacity:.55;cursor:default;transform:none}
+.rd-fullfail{color:var(--rd-accent);font-size:14.5px;line-height:1.7;
+  text-align:center;letter-spacing:0;margin:14px 0 0}
+.rd-fullstatus{position:sticky;top:8px;z-index:3;display:flex;align-items:center;
+  justify-content:space-between;gap:12px;background:var(--rd-panel);
+  box-shadow:0 6px 20px rgba(0,0,0,.08);
+  border:1px solid var(--rd-line);border-radius:999px;
+  padding:7px 8px 7px 18px;margin:0 0 1.3em;font-size:13.5px;font-weight:700;
+  color:var(--rd-muted);letter-spacing:0;font-variant-numeric:tabular-nums}
+.rd-fullstatus b{color:var(--rd-ink)}
+.rd-fullstatus button{flex:none;border:1px solid var(--rd-line);background:transparent;
+  color:var(--rd-ink);border-radius:999px;min-height:34px;padding:4px 14px;
+  font-size:13px;font-weight:700;cursor:pointer;white-space:nowrap;
+  transition:border-color .18s,color .18s}
+.rd-fullstatus button:hover{border-color:var(--rd-accent);color:var(--rd-accent)}
+.rd-fullmore{text-align:center;margin:1.6em 0 .4em}
+.rd-fullmore button{border:1.5px solid var(--rd-line);background:transparent;
+  color:var(--rd-ink);border-radius:999px;padding:9px 26px;min-height:42px;
+  font-size:14px;font-weight:700;cursor:pointer;letter-spacing:0;
+  transition:border-color .18s,color .18s}
+.rd-fullmore button:hover{border-color:var(--rd-accent);color:var(--rd-accent)}
+.rd-fullend{text-align:center;color:var(--rd-muted);font-size:14px;
+  letter-spacing:.14em;margin:1.8em 0 .4em}
 .rd-toc{position:absolute;top:0;right:0;z-index:4;width:min(320px,88vw);
   max-height:100%;overflow-y:auto;background:var(--rd-panel);
   border-left:1px solid var(--rd-line);border-bottom:1px solid var(--rd-line);
@@ -523,7 +555,8 @@ body.rd-open>nav,body.rd-open>#zoneGuide,body.rd-open>#zoneTianya{
   .rd-article{animation:none}
   .rd-progress{transition:none}
 }
-@media print{.reader .rd-head,.reader .rd-float,.reader .rd-toc,.reader .rd-progress{display:none!important}
+@media print{.reader .rd-head,.reader .rd-float,.reader .rd-toc,.reader .rd-progress,
+  .reader .rd-fullbtn,.reader .rd-fullstatus,.reader .rd-fullmore{display:none!important}
   .reader{position:static}.rd-scroll{overflow:visible}}
 </style>
 </head>
@@ -1277,6 +1310,150 @@ function rdRenderPart(text,boldFirst,toc){
 function rdDivider(id,label){
 return '<div class="rd-divider" id="'+id+'"><span class="rd-tag">'+label+'</span></div>';
 }
+/* ===== 重点帖读全文 =====
+10 篇重点帖（t[9] 有精选）的全文纯文本存在腾讯云 life-guide/fulltext/
+下，文件名 <编号>.txt，完整版加 -full（如 1-full.txt、19.txt）。
+点「读全文」才按需加载，解析成段落后每段约 1.5 万字往下续，
+不一次全塞进页面；排版与导读/精选同一套，小标题加粗。
+文件还没传好或打不开时只显示一行提示，精选和在线预览照常能用。 */
+var RD_FULL_BASE='https://lzj2001-d7gpy3ktra33ee10f-1544634122.tcloudbaseapp.com/life-guide/fulltext/';
+var RD_FULL_CHUNK=15000;
+var rdFull={token:0,paras:null,pos:0,shown:0,total:0,done:false,observer:null,initialHtml:''};
+function rdFullDir(t){
+return t[0]+(t[1].indexOf('完整版')>=0?'-full':'');
+}
+function rdFullReset(){
+rdFull.token++;
+rdFull.paras=null;rdFull.pos=0;rdFull.shown=0;rdFull.total=0;rdFull.done=false;
+if(rdFull.observer){rdFull.observer.disconnect();rdFull.observer=null}
+}
+function rdRenderFullPara(p){
+if(/^(…+|\.{3,})$/.test(p))
+return '<div class="rd-ellipsis" aria-hidden="true">· · ·</div>';
+var html='';
+rdSegments(p).forEach(function(seg){
+var h=rdHeading(seg);
+if(h&&h.whole){html+='<h3 class="rd-h">'+esc(seg)+'</h3>';return}
+rdSplitLong(seg).forEach(function(chunk,ci){
+var boldLen=(ci===0&&h)?Math.min(h.prefix,chunk.length):0;
+html+='<p>'+(boldLen>0
+?'<strong>'+esc(chunk.slice(0,boldLen))+'</strong>'+esc(chunk.slice(boldLen))
+:esc(chunk))+'</p>';
+});
+});
+return html;
+}
+function rdFullStat(){
+var el=document.getElementById('rdFullStat');
+if(!el)return;
+var pct=rdFull.total>0?Math.min(100,Math.round(rdFull.shown/rdFull.total*100)):100;
+el.innerHTML='已读 <b>'+rdFull.shown.toLocaleString('zh-CN')+'</b> / 全文 <b>'
++rdFull.total.toLocaleString('zh-CN')+'</b> 字 · '+pct+'%';
+}
+function rdFullAppend(){
+if(!rdFull.paras||rdFull.done)return;
+var body=document.getElementById('rdFullBody');
+if(!body)return;
+var html='',added=0;
+while(rdFull.pos<rdFull.paras.length&&added<RD_FULL_CHUNK){
+var p=rdFull.paras[rdFull.pos++];
+added+=p.replace(/\s/g,'').length;
+html+=rdRenderFullPara(p);
+}
+rdFull.shown+=added;
+if(rdFull.pos>=rdFull.paras.length){
+rdFull.done=true;
+rdFull.shown=rdFull.total;
+}
+body.insertAdjacentHTML('beforeend',html);
+rdFullStat();
+var more=document.getElementById('rdFullMore');
+var end=document.getElementById('rdFullEnd');
+if(more)more.hidden=rdFull.done;
+if(end)end.hidden=!rdFull.done;
+if(rdFull.done&&rdFull.observer){rdFull.observer.disconnect();rdFull.observer=null}
+rdUpdateProgress();
+}
+function rdFullNearBottom(){
+var more=document.getElementById('rdFullMore');
+if(!more||rdFull.done)return false;
+return more.getBoundingClientRect().top
+<rdEls.scroll.getBoundingClientRect().bottom+600;
+}
+function rdFullFill(){
+var guard=0;
+while(rdFullNearBottom()&&guard++<20)rdFullAppend();
+}
+function rdFullStart(text){
+var paras=text.split(/\n{2,}/).map(function(p){return p.trim()}).filter(Boolean);
+if(paras.length<5)
+paras=text.split(/\n+/).map(function(p){return p.trim()}).filter(Boolean);
+rdFull.paras=paras;rdFull.pos=0;rdFull.shown=0;
+rdFull.total=text.replace(/\s/g,'').length;
+rdFull.done=false;
+var wrap=document.getElementById('rdFull');
+if(!wrap)return;
+wrap.innerHTML='<div class="rd-fullstatus"><span id="rdFullStat"></span>'
++'<button type="button" id="rdFullCollapse">收起全文</button></div>'
++'<div id="rdFullBody"></div>'
++'<div class="rd-fullmore" id="rdFullMore">'
++'<button type="button" id="rdFullMoreBtn">继续加载下一段</button></div>'
++'<p class="rd-fullend" id="rdFullEnd" hidden>— 全文完 —</p>';
+rdFullAppend();
+var more=document.getElementById('rdFullMore');
+if(more&&window.IntersectionObserver){
+rdFull.observer=new IntersectionObserver(function(entries){
+if(entries.some(function(e){return e.isIntersecting}))rdFullFill();
+},{root:rdEls.scroll,rootMargin:'600px 0px'});
+rdFull.observer.observe(more);
+}
+var divider=document.getElementById('rd-part-full');
+if(divider)rdScrollToEl(divider,false);
+}
+function rdFullFail(btn){
+btn.disabled=false;
+btn.textContent='读全文';
+var fail=document.getElementById('rdFullFail');
+if(fail)fail.hidden=false;
+}
+function rdFullLoad(btn){
+var t=TY[rdState.idx];
+if(!t||!t[9]||btn.disabled)return;
+var idx=rdState.idx,token=++rdFull.token;
+btn.disabled=true;
+btn.textContent='全文加载中…';
+var fail=document.getElementById('rdFullFail');
+if(fail)fail.hidden=true;
+fetch(RD_FULL_BASE+rdFullDir(t)+'.txt').then(function(r){
+if(!r.ok)throw new Error('http '+r.status);
+return r.arrayBuffer();
+}).then(function(buf){
+if(token!==rdFull.token||rdState.idx!==idx||!rdState.open)return;
+var text=new TextDecoder('utf-8').decode(buf);
+var bad=(text.match(/\uFFFD/g)||[]).length;
+if(bad>20){
+try{
+var alt=new TextDecoder('gb18030').decode(buf);
+if((alt.match(/\uFFFD/g)||[]).length<bad)text=alt;
+}catch(e){}
+}
+text=text.replace(/\r\n?/g,'\n').trim();
+/* 文件没传好时静态托管可能回一个网页而不是 404，认出来按打不开处理 */
+if(text.length<2000||text.charAt(0)==='<')throw new Error('not text');
+rdFullStart(text);
+}).catch(function(){
+if(token!==rdFull.token||rdState.idx!==idx||!rdState.open)return;
+rdFullFail(btn);
+});
+}
+function rdFullCollapse(){
+rdFullReset();
+var wrap=document.getElementById('rdFull');
+if(wrap&&rdFull.initialHtml)wrap.innerHTML=rdFull.initialHtml;
+var divider=document.getElementById('rd-part-full');
+if(divider)rdScrollToEl(divider,false);
+rdUpdateProgress();
+}
 function rdRenderToc(t){
 var chapters=rdState.toc.filter(function(e){return!e.part}).length;
 var html='<h2>目录</h2>'+rdState.toc.map(function(e){
@@ -1290,6 +1467,7 @@ rdEls.toc.innerHTML=html;
 function openReader(idx,toFeat,btn){
 var t=TY[idx];
 if(!t||!t[8])return;
+rdFullReset();
 rdState.idx=idx;
 if(btn)rdState.lastFocus=btn;
 var toc=[];
@@ -1312,12 +1490,19 @@ html+=rdDivider('rd-part-feat','精选续读 · 接上文');
 /* 精选 t[9] 以导读 t[8] 开头，续读只接导读之后的部分，一段只出现一次；
    万一数据不是这个结构，宁可整段呈现也不按长度硬切丢字 */
 html+=rdRenderPart(t[9].indexOf(t[8])===0?t[9].slice(t[8].length):t[9],true,toc);
+toc.push({id:'rd-part-full',label:'读全文',part:true});
+html+=rdDivider('rd-part-full','全文');
+rdFull.initialHtml='<p class="rd-fullhint">精选之外还有全文'+tyChars(t)
++'，从第一段开始分段加载，每段约 1.5 万字，往下翻自动续上。</p>'
++'<div class="rd-fullcta"><button type="button" class="rd-fullbtn" id="rdFullBtn">读全文</button></div>'
++'<p class="rd-fullfail" id="rdFullFail" hidden>全文还在上传或打不开，先看精选或点在线预览看 PDF</p>';
+html+='<div class="rd-full" id="rdFull">'+rdFull.initialHtml+'</div>';
 }
 var nextIdx=-1,i;
 for(i=idx+1;i<TY.length;i++){if(TY[i][8]){nextIdx=i;break}}
 rdState.nextIdx=nextIdx;
 html+='<div class="rd-end"><p>'+(t[9]
-?'导读和精选到此。想读全文，点「在线预览」不用下载就能看，也可以下载原 PDF。'
+?'导读和精选到此。全文点上面「读全文」分段读，也可以点「在线预览」不用下载看 PDF，或下载原 PDF。'
 :'导读到此。想读全文，点「在线预览」不用下载就能看，也可以下载原 PDF。')+'</p>'
 +'<div class="rd-endbtns"><button type="button" id="rdPreview">在线预览全文</button>'
 +'<a href="'+t[7]+'" target="_blank" rel="noopener">下载原 PDF</a>'
@@ -1352,6 +1537,7 @@ rdUpdateProgress();
 rdEls.back.focus();
 }
 function closeReader(){
+rdFullReset();
 rdEls.root.hidden=true;
 rdState.open=false;
 rdCloseToc();
@@ -1434,6 +1620,10 @@ rdEls.next.addEventListener('click',function(){
 if(rdState.nextIdx>=0)openReader(rdState.nextIdx,false,null);
 });
 rdEls.article.addEventListener('click',function(ev){
+var fb=ev.target.closest('#rdFullBtn');
+if(fb){rdFullLoad(fb);return}
+if(ev.target.closest('#rdFullMoreBtn')){rdFullAppend();rdFullFill();return}
+if(ev.target.closest('#rdFullCollapse')){rdFullCollapse();return}
 var pv=ev.target.closest('#rdPreview');
 if(pv){openPdf(TY[rdState.idx],pv);return}
 if(ev.target.closest('#rdNextBig')&&rdState.nextIdx>=0)
